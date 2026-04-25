@@ -40,10 +40,6 @@ async function startSession(user) {
   sock.ev.on("creds.update", saveCreds);
 }
 
-app.get("/", (req, res) => {
-  res.send("Aurevia Bot Panel Running 🚀");
-});
-
 app.get("/pair", async (req, res) => {
   const user = req.query.user;
 
@@ -56,14 +52,21 @@ app.get("/pair", async (req, res) => {
   const session = sessions[user];
 
   if (!session.qr) {
-    return res.send("Generating QR... refresh");
+    return res.send(`
+      <h3>Generating QR... please wait</h3>
+      <script>
+        setTimeout(() => {
+          window.location.reload();
+        }, 3000);
+      </script>
+    `);
   }
 
   const qr = await QRCode.toDataURL(session.qr);
 
-  res.send(`<img src="${qr}" />`);
-});
-
-app.listen(PORT, () => {
-  console.log("Server running on " + PORT);
+  res.send(`
+    <h2>Aurevia Pairing</h2>
+    <img src="${qr}" />
+    <p>Scan with WhatsApp</p>
+  `);
 });
